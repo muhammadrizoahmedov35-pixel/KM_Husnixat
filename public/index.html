@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4ead8">
+<meta name="description" content="Matn va rasmlardan raqamli husnixat uslubidagi konspekt yarating.">
+<title>KM Husnixat — Matndan qo‘lyozmaga</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="room">
+<header class="header">
+  <a class="brand" href="./" aria-label="KM Husnixat bosh sahifa"><span class="quill" aria-hidden="true">✒</span><span><i>KM</i> Husnixat</span></a>
+  <button class="quiet" id="newNote" type="button">Yangi konspekt</button>
+</header>
+<main>
+  <nav class="steps" aria-label="Konspekt bosqichlari">
+    <button data-step="1" aria-current="step"><span>1</span> Matn</button><i></i>
+    <button data-step="2"><span>2</span> Sozlamalar</button><i></i>
+    <button data-step="3"><span>3</span> Natija</button>
+  </nav>
+  <section class="workbench">
+    <div class="workspace">
+      <section id="step1" class="step">
+        <div class="heading"><p class="eyebrow">Konspekt yaratish</p><h1>Matn kiriting</h1><p>Matningizni yozing, nusxalang yoki rasmdan ajrating.</p></div>
+        <div class="segmented" aria-label="Kiritish turi"><button id="textMode" aria-pressed="true">Matn</button><button id="imageMode" aria-pressed="false">Rasm</button></div>
+        <div id="imagePanel" class="image-panel" hidden>
+          <label class="upload" for="imageFile"><span class="upload-icon">＋</span><strong>Rasm tanlash</strong><small>JPG, PNG yoki WebP · 15 MB gacha</small></label>
+          <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+          <img id="imagePreview" alt="Tanlangan rasm" hidden>
+          <label for="ocrLang">Rasmdagi matn tili</label>
+          <select id="ocrLang"><option value="uzb">O‘zbekcha</option><option value="eng">English</option><option value="rus">Русский</option><option value="tur">Türkçe</option></select>
+          <button class="primary" id="ocrBtn" disabled>Rasmdan matn ajratish</button><progress id="ocrProgress" max="1" value="0" hidden></progress><p class="hint" id="ocrStatus" role="status">Matn qurilmangizda taniladi. Formula va husnixatni tekshirib tahrirlang.</p>
+          <button class="quiet" id="insertImage" disabled>Rasmni chizma sifatida joylash</button>
+        </div>
+        <div class="editor">
+          <div class="editorbar">
+            <button id="boldBtn" title="Tanlangan matnni ajratish" aria-label="Qalin"><b>B</b></button><button id="underlineBtn" title="Tagiga chizish" aria-label="Tagiga chizish"><u>U</u></button>
+            <button id="headingBtn" title="Sarlavha" aria-label="Sarlavha">H</button><button id="formulaBtn" title="Formula" aria-label="Formula">π</button><button id="tableBtn" title="Jadval" aria-label="Jadval">▦</button>
+            <label class="editor-color" title="Tanlangan matn rangini belgilash"><input id="selectionColor" type="color" value="#a7322a" aria-label="Tanlangan joy siyoh rangi"></label><button id="colorBtn" title="Rangni tanlangan matnga qo‘llash">Rang</button>
+          </div>
+          <textarea id="noteText" spellcheck="false" placeholder="Matningizni shu yerga kiriting…" aria-label="Konspekt matni"></textarea>
+          <div class="editorfoot"><span id="charCount">0 belgi</span><button class="textlink" id="sampleBtn">Namuna</button></div>
+        </div>
+        <details class="format-help"><summary>Formula va jadval yozish</summary><p>Qalin yozuv: <code>**Muhim**</code>. Tagiga chizish: <code>__matn__</code>. Sarlavha: <code># Sarlavha</code>.</p><p>Kasr: <code>$\frac{a}{b}$</code>. Daraja: <code>$x^2$</code>. Matritsa: <code>$\matrix{1,2;3,4}$</code>. Jadval uchun satrlarni <code>|</code> bilan ajrating.</p><p>Murakkab chizmalarni rasm sifatida joylash mumkin.</p></details>
+        <p class="status" id="editStatus" role="status"></p>
+        <button class="primary main-action" id="toSettings">Davom etish <span aria-hidden="true">›</span></button>
+      </section>
+      <section id="step2" class="step" hidden>
+        <div class="heading"><p class="eyebrow">O‘zingizga moslang</p><h1>Yozuv sozlamalari</h1><p>Qog‘oz, husnixat va ruchkangizni tanlang.</p></div>
+        <fieldset><legend>Qog‘oz turi</legend><div class="paper-choices">
+          <button class="choice" data-paper="grid" aria-pressed="true"><span class="paper-sample grid-paper"></span>Katak</button>
+          <button class="choice" data-paper="lined" aria-pressed="false"><span class="paper-sample lined-paper"></span>Yo‘llik</button>
+          <button class="choice" data-paper="blank" aria-pressed="false"><span class="paper-sample blank-paper"></span>Oq qog‘oz</button>
+        </div></fieldset>
+        <fieldset><legend>Yozuv uslubi</legend><div class="font-choices" id="fontChoices"></div></fieldset>
+        <fieldset><legend>Asosiy siyoh rangi</legend><div class="ink-choices" id="inkChoices"></div></fieldset>
+        <fieldset><legend>Ajratilgan yozuv rangi</legend><div class="inline-control"><input id="accentColor" type="color" value="#9e2e35" aria-label="Qalin yozuv rangi"><span>Qalin belgilangan so‘zlar uchun</span></div></fieldset>
+        <div class="sliders">
+          <label>Yozuv o‘lchami <output id="sizeOut"></output><input id="size" type="range" min="15" max="30" value="21"></label>
+          <label>Satr oralig‘i <output id="lineOut"></output><input id="line" type="range" min="24" max="50" value="32"></label>
+          <label>Qiyalik <output id="slantOut"></output><input id="slant" type="range" min="-8" max="18" value="0"></label>
+          <label>Harflar oralig‘i <output id="spacingOut"></output><input id="spacing" type="range" min="-1" max="4" step=".5" value="0"></label>
+        </div>
+        <details class="extra-settings" open><summary>Sahifa sozlamalari</summary>
+          <label class="field">Sahifa o‘lchami<select id="pageSize"><option value="notebook">Maktab daftari</option><option value="a4">A4</option><option value="a5">A5</option></select></label>
+          <label class="check"><input id="margin" type="checkbox" checked>Qizil hoshiyani ko‘rsatish</label>
+          <label class="check"><input id="natural" type="checkbox" checked>Tabiiy siyoh va qog‘oz teksturasi</label>
+          <label class="check"><input id="animate" type="checkbox" checked>Yozuv animatsiyasi</label>
+          <label class="field">Hoshiyadagi ism (ixtiyoriy)<input id="authorName" type="text" maxlength="60" placeholder="Ism va familiya"></label>
+        </details>
+        <p id="settingsStatus" class="status" role="status"></p>
+        <button class="primary main-action" id="generate">Qo‘lyozma yaratish <span aria-hidden="true">›</span></button>
+        <button class="textlink centered" data-go="1">Matnga qaytish</button>
+      </section>
+      <section id="step3" class="step" hidden>
+        <div class="heading"><p class="eyebrow">Sizning konspektingiz</p><h1>Tayyor husnixat</h1><p id="resultCount"></p></div>
+        <div class="segmented" aria-label="Sahifa ko‘rinishi"><button data-view="spread" aria-pressed="true">Daftar</button><button data-view="single" aria-pressed="false">Toza sahifa</button></div>
+        <div id="resultPaper" class="result-paper"></div>
+        <div class="page-nav"><button id="prevPage" aria-label="Oldingi sahifalar">‹</button><span id="pageIndicator"></span><button id="nextPage" aria-label="Keyingi sahifalar">›</button></div>
+        <div class="export-section"><h2>Yuklab olish</h2><p class="hint">PDF va ZIP — barcha sahifalar. PNG, JPG va SVG — tanlangan sahifa yoki ochiq daftar.</p><div class="export-buttons"><button data-export="pdf">PDF</button><button data-export="png">PNG</button><button data-export="jpg">JPG</button><button data-export="svg">SVG</button><button data-export="zip">ZIP</button></div><button class="quiet print-btn" id="printBtn">Chop etish</button><p id="exportStatus" class="status" role="status"></p></div>
+        <div class="bottom-links"><button class="textlink" data-go="2">Sozlamalarni o‘zgartirish</button><button class="textlink" data-go="1">Matnni tahrirlash</button></div>
+      </section>
+    </div>
+    <aside class="desk-preview" id="deskPreview"><div class="preview-label"><span>Jonli namuna</span><span class="ink-mark">✦</span></div><div class="desk-sheet"><canvas id="liveCanvas" aria-label="Qo‘lyozma namunasi"></canvas></div><p>Qalam izi, qog‘oz va matn siz tanlagan uslubda uyg‘unlashadi.</p></aside>
+  </section>
+</main>
+<footer><span>© 2026 KM Husnixat</span><a href="https://komilovam-unicv.vercel.app/" target="_blank" rel="noopener noreferrer">Platforma muallifi: KomilovaM ✦</a></footer>
+</div>
+<div id="printRoot" aria-hidden="true"></div>
+</body>
+</html>
